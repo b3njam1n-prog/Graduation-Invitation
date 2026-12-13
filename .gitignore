@@ -7,3 +7,6 @@ guests.private.json
 __pycache__/
 npm-debug.log*
 .DS_Store
+
+site/
+netlify/lib/generated.mjs

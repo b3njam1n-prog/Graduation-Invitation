@@ -1,0 +1,32 @@
+V9 — COMBINED ADMIN PORTAL + RSVP (includes V7 and V8)
+
+Extract into the EXISTING project C:\dev\graduation_invitation. Replace matching files. You do not need to install V8 separately. Keep .git, dist/, guests.private.json, package.json, package-lock.json, and your existing .gitignore. Back up the private registry and dist outside the repository before proceeding. The new site uses Netlify Functions and Blobs; the original dist/invite pages are read only for initial migration. Once the first database write succeeds, Blobs is authoritative. Do not run the old Python guest manager after switching to V9.
+
+1. In PowerShell in your project folder, run: npm install @netlify/blobs
+2. If not already configured, generate a strong admin password: node -e "console.log(require('crypto').randomBytes(24).toString('hex'))"
+   Store it securely. In your Netlify production project, set ADMIN_PASSWORD in Project configuration > Environment variables, available to Functions. Do not commit it or share it in chat. If V8 was already configured, keep the existing password.
+3. Ensure .gitignore contains these entries, one per line (keep existing entries):
+   site/
+   netlify/lib/generated.mjs
+   guests.private.json
+   node_modules/
+   .netlify/
+   .env
+   .env.*
+   __pycache__/
+   Do not commit private CSV/JSON files. Keep existing committed dist/invite pages for migration, or have the original private registry ready for restore.
+4. Run: node scripts/test-admin.mjs
+   Run: node scripts/test-rsvp.mjs
+   Run: node scripts/build-admin.mjs
+   The build reports the number of existing codes available from dist. If this is not as expected, verify the committed dist or restore the original JSON via the portal. If already using V8 online, the existing blob data takes priority over dist. Do not overwrite it.
+5. Stage only the update and config files:
+   git add index.html style.css script.js config.js handwriting.js audio.js rsvp.js assets _headers admin netlify/functions netlify/lib/core.mjs scripts netlify.toml package.json package-lock.json .gitignore ADMIN-SETUP.txt
+   git status
+   git commit -m "V9 - admin portal and attendance confirmation"
+   git push origin main
+6. Confirm Netlify uses build command node scripts/build-admin.mjs, publish directory site, functions directory netlify/functions, production branch main. These are configured in netlify.toml. Do not use npm run build or dist as the publish directory. Set the password before deploying.
+7. Open https://gradinvit.netlify.app/admin/. Sign in, verify existing invitations, then add a test guest. Open their link on a phone, tap Joyfully accept, return to admin and press Refresh responses. Verify the confirmed count and guest row. Change the response to Regretfully decline, refresh and verify. Test the CSV export and then remove the test guest. Verify an old guest link before sharing.
+
+Daily use: add names, upload CSV with a Name column, or paste a list, save and copy links. The portal supports name correction, manual sent status, revocation, search and CSV export. Attendance counts distinguish attending, declined and awaiting response; the Not confirmed filter combines the last two. Responses are stored per invitation, not per person in a couple or family. Guests can change their response. Refresh responses to see current values; there is no push notification or automatic polling. The CSV contains the latest fetched RSVP and response timestamp. No redeployment is needed for daily guest/RSVP changes.
+
+Privacy: guests can submit only for the token they possess; the token is a bearer link and may be forwarded. The guest response API never returns the guest list. The admin API is password-protected; no multi-user roles, MFA or login rate limiter are included. Do not expose the admin password. Old deploys can retain historical static pages; restrict them as appropriate. Use the production site, not previews. The portal is not an identity verification or head-count system. Local npm preview can display the invitation layout but cannot save RSVPs without the Netlify backend. Source logic tests and simulated browser tests passed; production storage, authentication, links and actual phone behaviour must be verified after deployment.

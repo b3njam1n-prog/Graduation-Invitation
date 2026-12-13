@@ -11,5 +11,8 @@
   },
   "devDependencies": {
     "vite": "*"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^11.1.13"
   }
 }

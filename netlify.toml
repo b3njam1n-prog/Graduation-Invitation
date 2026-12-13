@@ -1,2 +1,19 @@
 [build]
-  publish = "dist"
+  command = "node scripts/build-admin.mjs"
+  publish = "site"
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+
+[[redirects]]
+  from = "/invite/:code"
+  to = "/.netlify/functions/invitation?code=:code"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/invite/:code/"
+  to = "/.netlify/functions/invitation?code=:code"
+  status = 200
+  force = true

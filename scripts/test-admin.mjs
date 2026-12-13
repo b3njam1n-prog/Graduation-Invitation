@@ -1,0 +1,9 @@
+import assert from 'node:assert/strict';import {admin,invitation} from '../netlify/lib/core.mjs';
+let entry=null,version=0;const store={async getWithMetadata(){return structuredClone(entry)},async setJSON(k,data,opts){if(opts.onlyIfNew?entry!==null:entry?.etag!==opts.onlyIfMatch)return {modified:false};entry={data:structuredClone(data),etag:String(++version)};return {modified:true}}};
+const secret='a'.repeat(32),old='b'.repeat(32),legacy={[old]:{name:'Old Guest',sent:false}},template='<head><meta name="guest-name" content="Guest"></head>';
+const call=(action,extra={},auth=secret)=>admin(new Request('https://example.com/api',{method:'POST',headers:{Authorization:'Bearer '+auth},body:JSON.stringify({action,...extra})}),store,legacy,secret);
+assert.equal((await call('list',{},'wrong')).status,401);assert.equal((await (await call('list')).json()).guests[0].code,old);
+let r=await (await call('import',{names:['One','Two','One',...Array.from({length:98},(_,i)=>'Guest '+i)]})).json();assert.equal(r.added,100);assert.equal(r.skipped,1);assert.equal(r.guests.length,101);
+const code=r.guests.find(g=>g.name==='One').code;assert.equal(code.length,32);
+const open=code=>invitation(new Request('https://example.com/invite?code='+code),store,legacy,template);
+assert.match(await (await open(code)).text(),/content="One"/);await call('rename',{code,name:'A & <B>'});assert.match(await (await open(code)).text(),/A &amp; &lt;B&gt;/);await call('sent',{code,sent:true});assert.equal((await (await call('list')).json()).guests.find(g=>g.code===code).sent,true);await call('remove',{code});assert.equal((await open(code)).status,404);assert.match(await (await open(old)).text(),/Old Guest/);await call('remove',{code:old});assert.equal((await open(old)).status,404);console.log('PASS: auth, 100 guest bulk import, duplicate prevention, legacy code, rendering, rename, sent, revoke.');
