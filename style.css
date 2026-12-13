@@ -41,3 +41,6 @@ body{display:flex;flex-direction:column;align-items:center;justify-content:flex-
 .event-panel a:focus-visible{outline:2px solid #8c724c;outline-offset:2px}
 .personal-note{border:0;background:transparent;padding:8px 0;margin:24px 0}.personal-note .section-kicker,.personal-note p{font-weight:700;font-style:italic}.personal-note p{font-size:14px;line-height:1.65}
 .name-wrap{height:14.5cqw;min-width:0;grid-template-columns:minmax(0,1fr)}#name-fallback{white-space:nowrap;max-width:none;overflow:visible;text-overflow:clip}
+
+/* V7: keep the original stage, move the reveal CTA halfway towards the venue line. */
+.continue{border-radius:2pt}

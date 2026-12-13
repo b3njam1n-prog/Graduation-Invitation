@@ -42,7 +42,20 @@ function burst(x,y,n=6){if(reduced.matches)return;const r=canvas.getBoundingClie
 function paintDust(){particleRaf=0;ctx.clearRect(0,0,canvas.width,canvas.height);dust=dust.filter(p=>p.life>0);for(const p of dust){p.x+=p.vx;p.y+=p.vy;p.vy+=.045;p.life-=.025;ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle='#b9944c';ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;if(dust.length)particleRaf=requestAnimationFrame(paintDust)}
 function writeName(duration){if(!ink)ink=prepareName();const token=generation, start=performance.now(),tip=$('ink-tip');let last=-1,lastChime=-1;function frame(now){if(token!==generation)return;try{const p=Math.min(1,(now-start)/duration);if(ink.fallback){ink.fallback.style.opacity=1;const letters=Array.from(guest);ink.fallback.textContent=letters.slice(0,Math.ceil(p*letters.length)).join('');}else{const pos=p*ink.length;let active=null;for(const seg of ink.segments){const distance=Math.max(0,Math.min(seg.len,pos-seg.start));seg.path.style.strokeDashoffset=seg.len-distance;if(distance>0&&distance<seg.len)active={seg,distance};}if(active){const {seg,distance}=active,pt=seg.path.getPointAtLength(distance),m=seg.path.getScreenCTM(),r=$('name-wrap').getBoundingClientRect();if(m){const x=pt.x*m.a+pt.y*m.c+m.e,y=pt.x*m.b+pt.y*m.d+m.f;tip.style.left=`${x-r.x}px`;tip.style.top=`${y-r.y}px`;tip.style.opacity=1;if(now-last>70){burst(x,y,3);last=now;}}}}const note=Math.min(7,Math.floor(p*8));if(note!==lastChime){try{sound.chime(note);sound.quill()}catch{}lastChime=note;}if(p<1)raf=requestAnimationFrame(frame);else tip.style.opacity=0;}catch{ink=plainName(guest);ink.fallback.style.opacity=1;tip.style.opacity=0;}}raf=requestAnimationFrame(frame)}
 function fullName(){if(!ink)ink=prepareName();if(ink.fallback){ink.fallback.textContent=guest;ink.fallback.style.opacity=1}else ink.segments.forEach(s=>s.path.style.strokeDashoffset=0);$('ink-tip').style.opacity=0;}
-function finishReveal(){try{fullName()}catch{ink=plainName(guest);ink.fallback.style.opacity=1}finally{$('celebration').hidden=false;$('continue').hidden=false;$('skip').hidden=true;startSlider();}}
+// Preserve the original bottom-22% layout as the reference, then halve the gap.
+function positionExplore(){
+  const button=$('continue');
+  if(button.hidden)return;
+  const stage=$('stage').getBoundingClientRect();
+  const venue=$('card-map').getBoundingClientRect();
+  const oldTop=stage.height*.78-button.getBoundingClientRect().height;
+  const venueBottom=venue.bottom-stage.top;
+  const gap=oldTop-venueBottom;
+  button.style.top=`${venueBottom+Math.max(0,gap)/2}px`;
+  button.style.bottom='auto';
+}
+window.addEventListener('resize',positionExplore);
+function finishReveal(){try{fullName()}catch{ink=plainName(guest);ink.fallback.style.opacity=1}finally{$('celebration').hidden=false;$('continue').hidden=false;$('skip').hidden=true;positionExplore();startSlider();}}
 function showFinal(){reset();playing=true;document.querySelector('.experience').classList.add('opened');$('open').disabled=true;$('open').setAttribute('aria-expanded','true');const set=(el,props)=>{const a=el.animate([props,props],{duration:1,fill:'forwards'});a.finish();animations.push(a)};set(parts.hint,{opacity:0});set(parts.sprig,{opacity:0});document.querySelectorAll('.ribbon-half').forEach(e=>set(e,{opacity:0}));set(parts.intact,{opacity:0});set(parts.flap,{opacity:0,transform:'rotateX(178deg)'});set(parts.lower,{opacity:1});set(parts.finalSeal,{opacity:0});parts.flap.style.zIndex='2';parts.holder.style.clipPath='none';set(parts.intro,{opacity:0});set(parts.envelope,{transform:'translateY(78%)'});set(parts.card,{transform:'translateY(-77%)',opacity:1});set($('card-copy'),{opacity:1});finishReveal();}
 function replay(){reset();openEnvelope()}
 $('open').addEventListener('click',openEnvelope);$('replay').addEventListener('click',replay);$('replay-bottom').addEventListener('click',replay);$('skip').addEventListener('click',showFinal);$('continue').addEventListener('click',()=>$('celebration').scrollIntoView({behavior:reduced.matches?'instant':'smooth'}));
@@ -62,4 +75,5 @@ $('venue-name').textContent=cfg.venue;
 $('venue').href=cfg.mapUrl;
 $('map-action').href=cfg.mapUrl;
 $('card-map').href=cfg.mapUrl;
+if(cfg.calendarUrl)document.querySelectorAll('[data-calendar]').forEach(a=>a.href=cfg.calendarUrl);
 reset();if(reduced.matches)showFinal();reduced.addEventListener?.('change',()=>{if(reduced.matches)showFinal();else reset()});
