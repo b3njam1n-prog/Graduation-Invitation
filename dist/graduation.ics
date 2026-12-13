@@ -1,0 +1,15 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Kavuma Family//Graduation Invitation//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:shamirah-kavuma-graduation-20261227@invitation.local
+DTSTAMP:20261213T083000Z
+DTSTART:20261227T070000Z
+SUMMARY:Shamirah Kavuma's graduation celebration
+LOCATION:Family home\, Kabembe\, Mukono\, Kyaggwe\, Uganda
+DESCRIPTION:Hosted by Hajj and Hajjat Mohammed Kavuma. Attendance is by
+  personal invitation only.
+END:VEVENT
+END:VCALENDAR

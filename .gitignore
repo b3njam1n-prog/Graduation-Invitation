@@ -1,0 +1,9 @@
+node_modules/
+build/
+.netlify/
+.env
+.env.*
+guests.private.json
+__pycache__/
+npm-debug.log*
+.DS_Store
