@@ -4,3 +4,8 @@
   X-Content-Type-Options: nosniff
 /invite/*
   Cache-Control: no-store
+
+/assets/*.webp
+  Cache-Control: public, max-age=86400
+/assets/*.svg
+  Cache-Control: public, max-age=86400

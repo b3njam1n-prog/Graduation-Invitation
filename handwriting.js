@@ -12,15 +12,11 @@ function makeHandwriting(name){
  fallback.textContent=name;
  const chars=Array.from(name), count=chars.length;
  fallback.style.setProperty('--name-length', String(count));
- if(chars.some(c=>!glyphs[c])){
-   svg.setAttribute('hidden','');
-   fallback.hidden=false;
-   return {fallback,segments:[],length:0};
- }
+ if(chars.some(c=>!glyphs[c]))return plainName(name);
  svg.removeAttribute('hidden');
  fallback.hidden=true;
  const width = chars.reduce((s,c)=>s+glyphs[c][0]+1,0);
- const w = Math.max(width+18,130), h = 42;
+ const w = Math.max(width+18,200), h = 54;
  svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
  let segments=[], length=0, x=(w-width)/2;
  for(const c of chars){
@@ -40,3 +36,6 @@ function makeHandwriting(name){
  }
  return {segments,length,svg};
 }
+
+function plainName(name){const svg=document.getElementById('guest-ink'),fallback=document.getElementById('name-fallback'),wrap=document.getElementById('name-wrap');svg.hidden=true;svg.setAttribute('hidden','');fallback.hidden=false;fallback.textContent=name;const width=wrap.clientWidth*.91;const max=document.getElementById('stage').clientWidth*.047;const ctx=document.createElement('canvas').getContext('2d');let size=max;if(ctx){ctx.font=`italic ${max}px Georgia`;size=Math.min(max,max*width/Math.max(1,ctx.measureText(name).width));}fallback.style.fontSize=`${Math.max(1,size)}px`;return {fallback,segments:[],length:0};}
+function prepareName(){try{return makeHandwriting(guest)}catch{return plainName(guest)}}

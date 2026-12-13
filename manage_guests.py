@@ -17,7 +17,10 @@ def name(value):
 def build(guests):
     if DIST.exists(): shutil.rmtree(DIST)
     DIST.mkdir()
-    shutil.copytree(ROOT/'assets',DIST/'assets')
+    (DIST/'assets').mkdir()
+    for p in (ROOT/'assets').iterdir():
+        if p.is_file() and p.suffix.lower() in ('.webp','.svg'):
+            shutil.copy2(p,DIST/'assets'/p.name)
     for f in ('style.css','script.js','config.js','audio.js','handwriting.js','graduation.ics','_headers'):
         shutil.copy2(ROOT/f,DIST/f)
     template=(ROOT/'index.html').read_text(encoding='utf-8')
